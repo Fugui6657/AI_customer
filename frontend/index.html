@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title></title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="stage-glow stage-glow-a"></div>
+  <div class="stage-glow stage-glow-b"></div>
+  <div class="page">
+    <header class="hero">
+      <div class="card header-card">
+        <div class="hero-copy">
+          <p class="hero-kicker">AGENT PRODUCT DEMO</p>
+          <div class="header-main">
+            <h1 id="titleMain"></h1>
+            <p id="titleSub"></p>
+          </div>
+          <p class="hero-note">把客服问答、RAG 检索、Tool Calling、Memory 和记忆可视化放进一个可运行作品里。</p>
+          <div class="hero-chip-row">
+            <span class="hero-chip">LLM / DashScope</span>
+            <span class="hero-chip">RAG + SSE Streaming</span>
+            <span class="hero-chip">Prompt / Tool / Memory</span>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="status-pill" id="statusPill" aria-live="polite">
+            <span class="status-dot is-idle" id="statusDot"></span>
+            <span id="statusText"></span>
+            <span class="status-sep">·</span>
+            <span id="statusMode"></span>
+            <span class="status-sep">·</span>
+            <span id="statusTopK"></span>
+            <span class="status-sep">·</span>
+            <span id="statusTools"></span>
+          </div>
+          <div class="hero-note-card">
+            <p class="hero-note-label">打开首页可以直接验证</p>
+            <ul class="hero-points">
+              <li>Agent 是否真的拆成分析、检索、计划、执行四层</li>
+              <li>工具调用和会话记忆是否接入真实链路</li>
+              <li>前端是否能完整展示 trace、tool、retrieval 与 raw meta</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-grid">
+        <article class="showcase-card accent-amber">
+          <p class="showcase-label">01 / 对话入口</p>
+          <h2>从作品首屏直接进入 Agent 对话</h2>
+          <p>支持多会话、流式输出、停止重试，适合现场演示完整交互路径。</p>
+        </article>
+        <article class="showcase-card accent-cyan">
+          <p class="showcase-label">02 / 能力拆解</p>
+          <h2>Prompt、工具、记忆全部可见</h2>
+          <p>不是黑盒聊天页，而是能把 Runtime 分层与能力边界直接展示出来。</p>
+        </article>
+        <article class="showcase-card accent-rose">
+          <p class="showcase-label">03 / 决策透明</p>
+          <h2>Plan、ReAct、检索命中可追踪</h2>
+          <p>招聘方能快速看到系统如何分析问题、命中知识、决定调用工具并返回结果。</p>
+        </article>
+        <article class="showcase-card accent-slate">
+          <p class="showcase-label">04 / 工程表达</p>
+          <h2>保留调试与评估视角</h2>
+          <p>适合把“我会做 Agent”讲成“我会做可运行、可解释、可维护的 Agent 系统”。</p>
+        </article>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="card chat-card">
+        <div class="card-head card-head-stacked">
+          <div class="card-head-copy">
+            <p class="section-kicker">Live Console</p>
+            <h2 id="chatTitle"></h2>
+          </div>
+        </div>
+
+        <div id="chatList" class="chat-list"></div>
+
+        <div class="composer">
+          <div class="composer-input">
+            <label for="messageInput" id="messageLabel"></label>
+            <textarea id="messageInput" rows="3"></textarea>
+            <p id="composerHint" class="composer-hint"></p>
+          </div>
+          <div class="composer-actions">
+            <button id="retryBtn" class="btn btn-secondary" type="button"></button>
+            <button id="stopBtn" class="btn btn-danger-outline" type="button"></button>
+            <button id="sendBtn" class="btn btn-primary" type="button"></button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-grid">
+        <section class="card settings-card">
+          <div class="card-head card-head-stacked">
+            <div class="card-head-copy">
+              <p class="section-kicker">Session Controls</p>
+              <h2 id="settingsTitle"></h2>
+            </div>
+            <button id="ingestBtn" class="btn btn-outline" type="button"></button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="sessionInput" id="sessionLabel"></label>
+              <input id="sessionInput" type="text" value="demo-001">
+            </div>
+            <div class="field">
+              <label for="sessionSelect" id="sessionHistoryLabel"></label>
+              <select id="sessionSelect"></select>
+            </div>
+            <div class="field">
+              <label for="topKInput" id="topKLabel"></label>
+              <input id="topKInput" type="number" min="1" max="10" step="1" value="3">
+            </div>
+            <div class="field">
+              <label id="toolLabel"></label>
+              <label class="switch-row" for="useToolsInput">
+                <input id="useToolsInput" type="checkbox" checked>
+                <span class="switch-slider"></span>
+                <span id="toolSwitchText"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="btn-line">
+            <button id="switchSessionBtn" class="btn btn-secondary" type="button"></button>
+            <button id="clearSessionBtn" class="btn btn-secondary" type="button"></button>
+          </div>
+
+          <div id="ingestBanner" class="ingest-banner ingest-idle"></div>
+        </section>
+
+        <section class="card runtime-card">
+          <div class="card-head card-head-stacked">
+            <div class="card-head-copy">
+              <p class="section-kicker">Capability Snapshot</p>
+              <h2 id="runtimeTitle"></h2>
+            </div>
+            <button id="refreshRuntimeBtn" class="btn btn-secondary" type="button"></button>
+          </div>
+
+          <article class="runtime-block">
+            <h3 id="runtimeAgentTitle"></h3>
+            <div id="runtimeAgentList"></div>
+          </article>
+
+          <article class="runtime-block">
+            <h3 id="runtimeToolTitle"></h3>
+            <div id="runtimeToolList"></div>
+          </article>
+
+          <article class="runtime-block">
+            <h3 id="runtimePromptTitle"></h3>
+            <div id="runtimePromptList"></div>
+          </article>
+
+          <article class="runtime-block">
+            <h3 id="runtimeMemoryTitle"></h3>
+            <div id="runtimeMemoryBox"></div>
+          </article>
+        </section>
+
+        <section class="card debug-card">
+          <div class="card-head card-head-stacked">
+            <div class="card-head-copy">
+              <p class="section-kicker">Observability</p>
+              <h2 id="debugTitle"></h2>
+            </div>
+            <button id="debugToggleBtn" class="btn btn-ghost" type="button"></button>
+          </div>
+
+          <div id="debugBody" class="debug-body is-collapsed">
+            <div class="tab-list" role="tablist">
+              <button id="tabTrace" class="tab is-active" data-tab="trace" role="tab" type="button"></button>
+              <button id="tabRetrieval" class="tab" data-tab="retrieval" role="tab" type="button"></button>
+              <button id="tabTools" class="tab" data-tab="tools" role="tab" type="button"></button>
+              <button id="tabRaw" class="tab" data-tab="raw" role="tab" type="button"></button>
+            </div>
+
+            <section class="tab-panel is-active" data-panel="trace">
+              <article class="debug-block">
+                <h3 id="planTitle"></h3>
+                <ol id="planList"></ol>
+              </article>
+              <article class="debug-block">
+                <h3 id="stepsTitle"></h3>
+                <ul id="stepsList"></ul>
+              </article>
+              <article class="debug-block">
+                <h3 id="reactTitle"></h3>
+                <div id="reactList"></div>
+              </article>
+            </section>
+
+            <section class="tab-panel" data-panel="retrieval">
+              <div id="retrievalList"></div>
+            </section>
+
+            <section class="tab-panel" data-panel="tools">
+              <div id="toolsList"></div>
+            </section>
+
+            <section class="tab-panel" data-panel="raw">
+              <div class="raw-head">
+                <button id="copyDebugBtn" class="btn btn-secondary" type="button"></button>
+              </div>
+              <pre id="rawDebug"></pre>
+            </section>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module">
+    async function loadApp() {
+      try {
+        await import("./app.js");
+      } catch (firstError) {
+        try {
+          await import("/frontend/app.js");
+        } catch (secondError) {
+          console.error("前端脚本加载失败", firstError, secondError);
+        }
+      }
+    }
+    loadApp();
+  </script>
+</body>
+</html>
